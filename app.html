@@ -102,7 +102,113 @@ function save(){
  localStorage.setItem(key,JSON.stringify(data));
  render();
 }
-
-function safe(s){
+ function safe(s){
  return String(s||"").replace(/[&<>"']/g,
- c=>({"&":"&amp;","
+ function(c){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+ });
+}
+
+function render(){
+ let html="";
+
+ data.people.forEach(function(p){
+  html+="<div class='person'><b>"+
+  safe(p.name)+"</b><br><small>Narození: "+
+  safe(p.year||"neznámé")+" "+
+  safe(p.place)+"</small></div>";
+ });
+
+ document.getElementById("people").innerHTML=html;
+
+ let options="";
+
+ data.people.forEach(function(p){
+  options+="<option value='"+p.id+"'>"+
+  safe(p.name)+"</option>";
+ });
+
+ document.getElementById("parent").innerHTML=options;
+ document.getElementById("child").innerHTML=options;
+
+ let relations="";
+
+ data.relations.forEach(function(r){
+  let a=data.people.find(p=>p.id===r.parent);
+  let b=data.people.find(p=>p.id===r.child);
+
+  if(a&&b){
+   relations+="<div class='person'>"+
+   safe(a.name)+" → "+safe(b.name)+"</div>";
+  }
+ });
+
+ document.getElementById("relations").innerHTML=relations;
+}
+
+function addPerson(){
+ let name=document.getElementById("name").value.trim();
+ let year=document.getElementById("year").value;
+ let place=document.getElementById("place").value;
+
+ if(!name){
+  alert("Zadej jméno");
+  return;
+ }
+
+ let id=Math.max(0,...data.people.map(p=>p.id))+1;
+
+ data.people.push({id,name,year,place});
+ save();
+
+ document.getElementById("name").value="";
+ document.getElementById("year").value="";
+ document.getElementById("place").value="";
+}
+
+function addRelation(){
+ let parent=Number(document.getElementById("parent").value);
+ let child=Number(document.getElementById("child").value);
+
+ if(parent===child){
+  alert("Osoba nemůže být vlastním rodičem.");
+  return;
+ }
+
+ if(!data.relations.some(r=>
+  r.parent===parent&&r.child===child)){
+  data.relations.push({parent,child});
+  save();
+ }
+}
+
+function backup(){
+ let blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+
+ a.href=url;
+ a.download="rodokmen-zaloha.json";
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+render();
+</script>
+</body>
+</html>
+
+
+
+                              
