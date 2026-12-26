@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genealogický badatel 3.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:15px;background:#102238;
+ color:white;font-family:Arial,sans-serif;
+ line-height:1.5
+}
+h1,h2{color:#75e6c3}
+h1{font-size:28px}
+.box{
+ background:#203750;padding:16px;
+ margin:14px 0;border-radius:12px
+}
+input,select,textarea{
+ width:100%;padding:12px;margin:7px 0 12px;
+ border:0;border-radius:7px;font-size:16px
+}
+button{
+ background:#75e6c3;color:#102238;
+ padding:12px;border:0;border-radius:8px;
+ font-weight:bold;margin:5px 4px 5px 0
+}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:#385a70;color:white}
+.person{
+ border-bottom:1px solid #567;
+ padding:12px 0
+}
+small{color:#ccd}
+a{color:#75e6c3}
+.hidden{display:none}
+.tree{
+ display:flex;flex-direction:column;
+ align-items:center;gap:12px
+}
+.node{
+ background:#34536a;border:1px solid #75e6c3;
+ padding:12px;border-radius:10px;
+ text-align:center;width:100%;max-width:320px
+}
+.arrow{color:#75e6c3;font-size:24px}
+.note{font-size:13px;color:#ccd}
+</style>
+</head>
+<body>
+
+<h1>Genealogický badatel 3.0</h1>
+<p>Rodokmen rodiny Machotkových</p>
+
+<nav>
+<button onclick="show('home')">Osoby</button>
+<button onclick="show('tree')">Rodokmen</button>
+<button onclick="show('sources')">Prameny</button>
+<button onclick="show('backup')">Záloha</button>
+</nav>
+
+<section id="home">
+<div class="box">
+<h2>Vyhledávání osob</h2>
+<input id="search" placeholder="Hledat jméno"
+oninput="renderPeople()">
+<div id="people"></div>
+</div>
+
+<div class="box">
+<h2>Přidat předka</h2>
+<input id="name" placeholder="Jméno a příjmení">
+<input id="year" placeholder="Rok narození">
+<input id="place" placeholder="Místo narození">
+<button onclick="addPerson()">Uložit osobu</button>
+</div>
+
+<div class="box">
+<h2>Rodičovský vztah</h2>
+<label>Rodič</label>
+<select id="parent"></select>
+<label>Dítě</label>
+<select id="child"></select>
+<label>Stav ověření</label>
+<select id="status">
+<option>Rodinné sdělení</option>
+<option>Hypotéza</option>
+<option>Ověřeno dokumentem</option>
+</select>
+<input id="relationSource"
+placeholder="Zdroj nebo signatura">
+<button onclick="addRelation()">Uložit vztah</button>
+</div>
+</section>
+
+<section id="tree" class="hidden">
+<div class="box">
+<h2>Grafický rodokmen</h2>
+<p class="note">
+Šipka vede od rodiče k dítěti.
+</p>
+<div id="treeView"></div>
+</div>
+</section>
+
+<section id="sources" class="hidden">
+<div class="box">
+<h2>Archivní prameny</h2>
+<div id="sourceList"></div>
+</div>
+
+<div class="box">
+<h2>Přidat dokument</h2>
+<label>Osoba</label>
+<select id="sourcePerson"></select>
+<input id="sourceTitle" placeholder="Název matriky">
+<input id="sourceUrl" placeholder="Odkaz nebo signatura">
+<textarea id="sourceText"
+placeholder="Přepis nebo poznámka"></textarea>
+<button onclick="addSource()">Uložit pramen</button>
+</div>
+
+<div class="box">
+<h2>Genealogické archivy</h2>
+<p><a href="https://www.familysearch.org/search/">
+FamilySearch</a></p>
+<p><a href="https://digi.ceskearchivy.cz/">
+Archiv Třeboň</a></p>
+</div>
+</section>
+
+<section id="backup" class="hidden">
+<div class="box">
+<h2>Záloha rodokmenu</h2>
+<button onclick="backup()">Stáhnout JSON</button>
+<p>Obnovení zálohy:</p>
+<input type="file" id="restoreFile"
+accept=".json,application/json">
+<button onclick="restoreBackup()">Obnovit zálohu</button>
+<p class="note">
+Obnovení nahradí současné údaje.
+Data jsou uložená pouze v prohlížeči
+a nejsou šifrovaná.
+</p>
+</div>
+</section>
+
+<script>
+const KEY="rodokmen_machotka_v3";
+
+const initial={
+ people:[
+ {id:1,name:"Zdeněk Machotka",
+ year:"21.5.1943",place:"Humpolec"},
+ {id:2,name:"Oldřich Machotka",
+ year:"1913",place:""},
+ {id:3,name:"Božena Hrobská",
+ year:"1917",place:""},
+ {id:4,name:"Miloslava Macalíková",
+ year:"",place:""}
+ ],
+ relations:[
+ {parent:2,child:1,status:"Rodinné sdělení"},
+ {parent:3,child:1,status:"Rodinné sdělení"},
+ {parent:3,child:4,status:"Rodinné sdělení"}
+ ],
+ sources:[]
+};
+
+let data;
+
+try{
+ data=JSON.parse(localStorage.getItem(KEY));
+}catch(e){
+ data=null;
+}
+
+if(!data)data=initial;
+if(!Array.isArray(data.sources))data.sources=[];
+
+function el(id){
+ return document.getElementById(id);
+}
+
+function safe(value){
+ return String(value||"").replace(/[&<>"']/g,
+ function(c){
+  return {
+   "&":"&amp;",
+   "<":"&lt
