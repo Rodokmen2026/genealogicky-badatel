@@ -4,21 +4,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Genealogický badatel</title>
+
 <style>
-body{font-family:Arial;background:#102238;color:white;
-margin:0;padding:18px;line-height:1.6}
+body{
+ font-family:Arial,sans-serif;
+ background:#102238;
+ color:white;
+ margin:0;
+ padding:18px;
+ line-height:1.6;
+}
 h1,h2{color:#75e6c3}
-.box{background:#203750;padding:18px;margin:15px 0;
-border-radius:12px}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;
-box-sizing:border-box;border-radius:7px;border:0}
-button{background:#75e6c3;color:#102238;
-padding:12px;border:0;border-radius:8px;
-font-weight:bold;margin:6px 0}
-.person{border-bottom:1px solid #567;padding:9px}
+.box{
+ background:#203750;
+ padding:18px;
+ margin:15px 0;
+ border-radius:12px;
+}
+input,select{
+ width:100%;
+ padding:12px;
+ margin:7px 0;
+ box-sizing:border-box;
+ border-radius:7px;
+ border:0;
+}
+button{
+ background:#75e6c3;
+ color:#102238;
+ padding:12px;
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
+ margin:6px 0;
+}
+.person{
+ border-bottom:1px solid #567;
+ padding:9px;
+}
 small{color:#ccd}
+a{color:#75e6c3}
 </style>
 </head>
+
 <body>
 
 <h1>Genealogický badatel</h1>
@@ -53,48 +81,49 @@ small{color:#ccd}
 
 <div class="box">
 <h2>Genealogické archivy</h2>
-<p><a href="https://www.familysearch.org/search/"
-style="color:#75e6c3">FamilySearch</a></p>
-<p><a href="https://digi.ceskearchivy.cz/"
-style="color:#75e6c3">Archiv Třeboň</a></p>
+<p><a href="https://www.familysearch.org/search/">
+FamilySearch</a></p>
+<p><a href="https://digi.ceskearchivy.cz/">
+Archiv Třeboň</a></p>
 </div>
 
 <div class="box">
 <h2>Záloha rodokmenu</h2>
 <button onclick="backup()">Stáhnout zálohu</button>
-<p><small>Údaje jsou uloženy v prohlížeči
-tohoto zařízení, nikoli na GitHubu.
-Nejde o šifrované úložiště.</small></p>
+<p><small>
+Údaje se ukládají do prohlížeče tohoto zařízení,
+nikoli na GitHub. Úložiště není šifrované.
+</small></p>
 </div>
 
 <script>
-const key="rodokmen_machotka_v1";
+const key="rodokmen_machotka_v2";
 
 let data;
 
-try {
+try{
  data=JSON.parse(localStorage.getItem(key));
-} catch(e) {
+}catch(e){
  data=null;
 }
 
 if(!data){
  data={
- people:[
- {id:1,name:"Zdeněk Machotka",
- year:"21.5.1943",place:"Humpolec"},
- {id:2,name:"Oldřich Machotka",
- year:"1913",place:""},
- {id:3,name:"Božena Hrobská",
- year:"1917",place:""},
- {id:4,name:"Miloslava Macalíková",
- year:"",place:""}
- ],
- relations:[
- {parent:2,child:1},
- {parent:3,child:1},
- {parent:3,child:4}
- ]
+  people:[
+   {id:1,name:"Zdeněk Machotka",
+    year:"21.5.1943",place:"Humpolec"},
+   {id:2,name:"Oldřich Machotka",
+    year:"1913",place:""},
+   {id:3,name:"Božena Hrobská",
+    year:"1917",place:""},
+   {id:4,name:"Miloslava Macalíková",
+    year:"",place:""}
+  ],
+  relations:[
+   {parent:2,child:1},
+   {parent:3,child:1},
+   {parent:3,child:4}
+  ]
  };
 }
 
@@ -102,7 +131,8 @@ function save(){
  localStorage.setItem(key,JSON.stringify(data));
  render();
 }
- function safe(s){
+
+function safe(s){
  return String(s||"").replace(/[&<>"']/g,
  function(c){
   return {
@@ -206,9 +236,6 @@ function backup(){
 
 render();
 </script>
+
 </body>
 </html>
-
-
-
-                              
